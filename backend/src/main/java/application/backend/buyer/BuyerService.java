@@ -9,9 +9,9 @@ import application.backend.entity.BuyerLocation;
 import application.backend.entity.BuyerStatus;
 import application.backend.repository.BuyerListingMatchRepository;
 import application.backend.repository.BuyerRepository;
-import application.backend.security.CurrentAgency;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,15 +25,14 @@ public class BuyerService {
 
     private final BuyerRepository buyerRepository;
     private final BuyerListingMatchRepository matchRepository;
-    private final CurrentAgency currentAgency;
     private final EntityManager entityManager;
+
+    @Value("${app.dev-agency-id}")
+    private UUID devAgencyId;
 
     @Transactional
     public BuyerResponse createBuyer(CreateBuyerRequest request) {
-        UUID agencyId = currentAgency.getAgencyId();
-
-        // Use a JPA proxy reference — avoids a SELECT but satisfies the FK constraint
-        Agency agencyRef = entityManager.getReference(Agency.class, agencyId);
+        Agency agencyRef = entityManager.getReference(Agency.class, devAgencyId);
 
         Buyer buyer = Buyer.builder()
             .agency(agencyRef)
@@ -69,11 +68,9 @@ public class BuyerService {
 
     @Transactional(readOnly = true)
     public List<BuyerListItem> listBuyers(Optional<BuyerStatus> status) {
-        UUID agencyId = currentAgency.getAgencyId();
-
         List<Buyer> buyers = status
-            .map(s -> buyerRepository.findByAgencyIdAndStatus(agencyId, s))
-            .orElseGet(() -> buyerRepository.findByAgencyId(agencyId));
+            .map(s -> buyerRepository.findByAgencyIdAndStatus(devAgencyId, s))
+            .orElseGet(() -> buyerRepository.findByAgencyId(devAgencyId));
 
         return buyers.stream().map(this::toListItem).toList();
     }
