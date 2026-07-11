@@ -2,13 +2,25 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import DashboardPage from '@/pages/DashboardPage'
 import BuyersPage from '@/pages/BuyersPage'
 import AddBuyerPage from '@/pages/AddBuyerPage'
+import LoginPage from '@/pages/LoginPage'
+import RegisterPage from '@/pages/RegisterPage'
 import AppLayout from '@/components/AppLayout'
+import ProtectedRoute from '@/components/ProtectedRoute'
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<AppLayout />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute>
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="buyers" element={<BuyersPage />} />

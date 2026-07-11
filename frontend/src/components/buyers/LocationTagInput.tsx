@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { X, MapPin } from 'lucide-react'
+import { Box, Chip, InputBase } from '@mui/material'
+import RoomOutlinedIcon from '@mui/icons-material/RoomOutlined'
 
 interface LocationTagInputProps {
   value: string[]
@@ -21,40 +22,48 @@ export function LocationTagInput({ value, onChange, error }: LocationTagInputPro
   const removeTag = (tag: string) => onChange(value.filter(t => t !== tag))
 
   return (
-    <div>
-      <div
-        className={`min-h-[44px] flex flex-wrap gap-1.5 p-2 rounded-lg border bg-white transition-colors ${
-          error ? 'border-red-400' : 'border-gray-200 focus-within:border-teal-500'
-        }`}
+    <Box>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 0.75,
+          p: 1,
+          minHeight: 44,
+          border: '1px solid',
+          borderColor: error ? 'error.main' : 'divider',
+          borderRadius: 1,
+          bgcolor: 'background.paper',
+          '&:focus-within': {
+            borderColor: error ? 'error.main' : 'primary.main',
+            boxShadow: t => `0 0 0 2px ${t.palette.primary.light}40`,
+          },
+        }}
       >
         {value.map(tag => (
-          <span
+          <Chip
             key={tag}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200"
-          >
-            <MapPin size={10} />
-            {tag}
-            <button
-              type="button"
-              onClick={() => removeTag(tag)}
-              className="ml-0.5 hover:text-teal-900 transition-colors"
-            >
-              <X size={11} />
-            </button>
-          </span>
+            label={tag}
+            icon={<RoomOutlinedIcon />}
+            onDelete={() => removeTag(tag)}
+            size="small"
+            color="primary"
+            variant="outlined"
+          />
         ))}
-        <input
-          type="text"
+        <InputBase
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => {
             if (e.key === 'Enter') { e.preventDefault(); addTag() }
           }}
           placeholder={value.length === 0 ? '+ Type a district and press Enter…' : '+ Add another…'}
-          className="flex-1 min-w-[160px] text-sm text-gray-700 placeholder-gray-400 outline-none bg-transparent"
+          sx={{ flex: 1, minWidth: 160, fontSize: '0.875rem' }}
         />
-      </div>
-      {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
-    </div>
+      </Box>
+      {error && (
+        <Box sx={{ mt: 0.5, fontSize: '0.75rem', color: 'error.main' }}>{error}</Box>
+      )}
+    </Box>
   )
 }

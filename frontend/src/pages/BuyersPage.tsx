@@ -1,7 +1,23 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Plus, User } from 'lucide-react'
+import {
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Tab,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  Tabs,
+  Typography,
+  Paper,
+} from '@mui/material'
+import AddIcon from '@mui/icons-material/Add'
+import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined'
 import { buyersApi } from '@/api/buyers'
 import type { BuyerStatus, BuyerListItem } from '@/types/buyer'
 
@@ -12,10 +28,10 @@ const STATUS_TABS: { label: string; value: BuyerStatus | undefined }[] = [
   { label: 'Closed', value: 'CLOSED' },
 ]
 
-const STATUS_BADGE: Record<BuyerStatus, string> = {
-  ACTIVE: 'bg-green-100 text-green-700',
-  PAUSED: 'bg-yellow-100 text-yellow-700',
-  CLOSED: 'bg-gray-100 text-gray-500',
+const STATUS_COLOR: Record<BuyerStatus, 'success' | 'warning' | 'default'> = {
+  ACTIVE: 'success',
+  PAUSED: 'warning',
+  CLOSED: 'default',
 }
 
 function formatBudget(min: number | null, max: number): string {
@@ -41,117 +57,118 @@ export default function BuyersPage() {
   })
 
   return (
-    <div className="p-8">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900">Buyers</h2>
-          <p className="text-sm text-gray-500 mt-1">
+    <Box sx={{ p: 4 }}>
+      <Box display="flex" alignItems="flex-start" justifyContent="space-between" mb={3}>
+        <Box>
+          <Typography variant="h5" fontWeight={700}>Buyers</Typography>
+          <Typography variant="body2" color="text.secondary" mt={0.5}>
             {buyers.length} buyer{buyers.length !== 1 ? 's' : ''} in your agency
-          </p>
-        </div>
-        <button
+          </Typography>
+        </Box>
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
           onClick={() => navigate('/buyers/new')}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition-colors"
         >
-          <Plus size={16} />
           Add Buyer
-        </button>
-      </div>
+        </Button>
+      </Box>
 
-      {/* Status tabs */}
-      <div className="flex gap-1 mb-6 border-b border-gray-200">
+      <Tabs
+        value={STATUS_TABS.findIndex(t => t.value === activeTab)}
+        onChange={(_, i) => setActiveTab(STATUS_TABS[i].value)}
+        sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}
+      >
         {STATUS_TABS.map(tab => (
-          <button
-            key={tab.label}
-            onClick={() => setActiveTab(tab.value)}
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-              activeTab === tab.value
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            {tab.label}
-          </button>
+          <Tab key={tab.label} label={tab.label} />
         ))}
-      </div>
+      </Tabs>
 
-      {/* Table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <Paper variant="outlined">
         {isLoading ? (
-          <div className="p-12 text-center text-gray-400">Loading buyers…</div>
+          <Box sx={{ p: 6, display: 'flex', justifyContent: 'center' }}>
+            <CircularProgress />
+          </Box>
         ) : buyers.length === 0 ? (
-          <div className="p-12 text-center">
-            <User size={40} className="mx-auto text-gray-300 mb-3" />
-            <p className="text-gray-500 font-medium">No buyers yet</p>
-            <p className="text-gray-400 text-sm mt-1">Add your first buyer to start matching</p>
-            <button
+          <Box sx={{ p: 6, textAlign: 'center' }}>
+            <PeopleOutlinedIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
+            <Typography fontWeight={500} color="text.secondary">No buyers yet</Typography>
+            <Typography variant="body2" color="text.disabled" mt={0.5}>
+              Add your first buyer to start matching
+            </Typography>
+            <Button
+              variant="contained"
+              sx={{ mt: 2 }}
               onClick={() => navigate('/buyers/new')}
-              className="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition-colors"
             >
               Add Buyer
-            </button>
-          </div>
+            </Button>
+          </Box>
         ) : (
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
+          <Table>
+            <TableHead>
+              <TableRow>
                 {['Name', 'Status', 'Budget', 'Locations', 'Last Contacted', 'Matches'].map(h => (
-                  <th key={h} className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wide px-4 py-3">
+                  <TableCell key={h} sx={{ fontWeight: 600, color: 'text.secondary', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     {h}
-                  </th>
+                  </TableCell>
                 ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
+              </TableRow>
+            </TableHead>
+            <TableBody>
               {buyers.map((buyer: BuyerListItem) => (
-                <tr
+                <TableRow
                   key={buyer.id}
+                  hover
                   onClick={() => navigate(`/buyers/${buyer.id}`)}
-                  className="hover:bg-gray-50 cursor-pointer transition-colors"
+                  sx={{ cursor: 'pointer' }}
                 >
-                  <td className="px-4 py-3">
-                    <p className="text-sm font-semibold text-gray-900">{buyer.fullName}</p>
-                    {buyer.email && <p className="text-xs text-gray-400 mt-0.5">{buyer.email}</p>}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_BADGE[buyer.status]}`}>
-                      {buyer.status.charAt(0) + buyer.status.slice(1).toLowerCase()}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-sm text-gray-700">
-                    {formatBudget(buyer.budgetMin, buyer.budgetMax)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap gap-1">
+                  <TableCell>
+                    <Typography variant="body2" fontWeight={600}>{buyer.fullName}</Typography>
+                    {buyer.email && (
+                      <Typography variant="caption" color="text.secondary">{buyer.email}</Typography>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <Chip
+                      label={buyer.status.charAt(0) + buyer.status.slice(1).toLowerCase()}
+                      color={STATUS_COLOR[buyer.status]}
+                      size="small"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Typography variant="body2">{formatBudget(buyer.budgetMin, buyer.budgetMax)}</Typography>
+                  </TableCell>
+                  <TableCell>
+                    <Box display="flex" flexWrap="wrap" gap={0.5}>
                       {buyer.preferredLocations.slice(0, 3).map(loc => (
-                        <span key={loc} className="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-full">
-                          {loc}
-                        </span>
+                        <Chip key={loc} label={loc} size="small" variant="outlined" />
                       ))}
                       {buyer.preferredLocations.length > 3 && (
-                        <span className="text-xs text-gray-400">+{buyer.preferredLocations.length - 3}</span>
+                        <Typography variant="caption" color="text.secondary" alignSelf="center">
+                          +{buyer.preferredLocations.length - 3}
+                        </Typography>
                       )}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-sm text-gray-500">
-                    {formatLastContacted(buyer.lastContactedAt)}
-                  </td>
-                  <td className="px-4 py-3">
+                    </Box>
+                  </TableCell>
+                  <TableCell>
+                    <Typography variant="body2" color="text.secondary">
+                      {formatLastContacted(buyer.lastContactedAt)}
+                    </Typography>
+                  </TableCell>
+                  <TableCell>
                     {buyer.matchCount > 0 ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
-                        {buyer.matchCount}
-                      </span>
+                      <Chip label={buyer.matchCount} color="primary" size="small" />
                     ) : (
-                      <span className="text-xs text-gray-400">—</span>
+                      <Typography variant="body2" color="text.disabled">—</Typography>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         )}
-      </div>
-    </div>
+      </Paper>
+    </Box>
   )
 }

@@ -1,20 +1,31 @@
 import { useForm, Controller } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import {
-  ArrowLeft,
-  User,
-  Home,
-  CheckSquare,
-  FileText,
-  Zap,
-  Lightbulb,
-  AlertCircle,
-} from 'lucide-react'
+  Alert,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  Divider,
+  InputAdornment,
+  Paper,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from '@mui/material'
+import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined'
+import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
+import CheckBoxOutlinedIcon from '@mui/icons-material/CheckBoxOutlined'
+import NotesOutlinedIcon from '@mui/icons-material/NotesOutlined'
+import BoltOutlinedIcon from '@mui/icons-material/BoltOutlined'
+import TipsAndUpdatesOutlinedIcon from '@mui/icons-material/TipsAndUpdatesOutlined'
 import { useCreateBuyer } from '@/hooks/useBuyer'
 import { LocationTagInput } from '@/components/buyers/LocationTagInput'
 import type { PropertyType, BuyerTimeline, CreateBuyerRequest } from '@/model/buyer'
 
-// ── form shape ────────────────────────────────────────────────────────────────
 interface BuyerFormData {
   fullName: string
   email: string
@@ -34,7 +45,6 @@ interface BuyerFormData {
   preferredLocations: string[]
 }
 
-// ── static data ───────────────────────────────────────────────────────────────
 const PROPERTY_TYPES: { value: PropertyType; label: string }[] = [
   { value: 'APARTMENT', label: 'Apartment' },
   { value: 'HOUSE', label: 'House' },
@@ -59,41 +69,14 @@ const BUDGET_PRESETS = [
   { label: '€500K+', min: 500_000, max: 1_000_000 },
 ]
 
-const TIMELINE_OPTIONS: {
-  value: BuyerTimeline
-  label: string
-  sub: string
-  badge: string
-  badgeCls: string
-}[] = [
-  {
-    value: 'IMMEDIATE',
-    label: 'Immediate',
-    sub: 'Ready to buy now',
-    badge: 'HIGH',
-    badgeCls: 'bg-teal-600 text-white',
-  },
-  {
-    value: 'THREE_TO_SIX_MONTHS',
-    label: '3 – 6 Months',
-    sub: 'Actively looking',
-    badge: 'MED',
-    badgeCls: 'bg-yellow-100 text-yellow-700',
-  },
-  {
-    value: 'SIX_PLUS_MONTHS',
-    label: '6+ Months',
-    sub: 'Early exploration',
-    badge: 'LOW',
-    badgeCls: 'bg-gray-100 text-gray-500',
-  },
+const TIMELINE_OPTIONS: { value: BuyerTimeline; label: string; sub: string; badge: string }[] = [
+  { value: 'IMMEDIATE', label: 'Immediate', sub: 'Ready to buy now', badge: 'HIGH' },
+  { value: 'THREE_TO_SIX_MONTHS', label: '3 – 6 Months', sub: 'Actively looking', badge: 'MED' },
+  { value: 'SIX_PLUS_MONTHS', label: '6+ Months', sub: 'Early exploration', badge: 'LOW' },
 ]
 
 const REQUIREMENTS: {
-  field: keyof Pick<
-    BuyerFormData,
-    'requiresElevator' | 'requiresParking' | 'requiresGarden' | 'avoidGroundFloor' | 'avoidTopFloor'
-  >
+  field: keyof Pick<BuyerFormData, 'requiresElevator' | 'requiresParking' | 'requiresGarden' | 'avoidGroundFloor' | 'avoidTopFloor'>
   label: string
   sub: string
   positive: boolean
@@ -101,65 +84,22 @@ const REQUIREMENTS: {
   { field: 'requiresElevator', label: 'Elevator', sub: 'Building must have one', positive: true },
   { field: 'requiresParking', label: 'Parking', sub: 'Dedicated parking space', positive: true },
   { field: 'requiresGarden', label: 'Garden / Yard', sub: 'Private outdoor space', positive: true },
-  {
-    field: 'avoidGroundFloor',
-    label: 'No Ground Floor',
-    sub: 'Exclude ground-floor units',
-    positive: false,
-  },
-  {
-    field: 'avoidTopFloor',
-    label: 'No Top Floor',
-    sub: 'Exclude top-floor units',
-    positive: false,
-  },
+  { field: 'avoidGroundFloor', label: 'No Ground Floor', sub: 'Exclude ground-floor units', positive: false },
+  { field: 'avoidTopFloor', label: 'No Top Floor', sub: 'Exclude top-floor units', positive: false },
 ]
 
-// ── helpers ────────────────────────────────────────────────────────────────────
-function SectionCard({
-  icon,
-  iconBg,
-  title,
-  children,
-}: {
-  icon: React.ReactNode
-  iconBg: string
-  title: string
-  children: React.ReactNode
-}) {
+function SectionCard({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-      <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
-        <div className={`flex items-center justify-center w-8 h-8 rounded-lg ${iconBg}`}>{icon}</div>
-        <h3 className="text-sm font-semibold text-gray-800">{title}</h3>
-      </div>
-      <div className="px-6 py-5">{children}</div>
-    </div>
+    <Card variant="outlined">
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 3, py: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+        {icon}
+        <Typography variant="body2" fontWeight={600}>{title}</Typography>
+      </Box>
+      <CardContent sx={{ px: 3, py: 2.5 }}>{children}</CardContent>
+    </Card>
   )
 }
 
-function FieldLabel({ children, required }: { children: React.ReactNode; required?: boolean }) {
-  return (
-    <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">
-      {children}
-      {required && <span className="text-red-400 ml-0.5">*</span>}
-    </label>
-  )
-}
-
-function FieldError({ message }: { message?: string }) {
-  return message ? (
-    <p className="mt-1 flex items-center gap-1 text-xs text-red-500">
-      <AlertCircle size={11} />
-      {message}
-    </p>
-  ) : null
-}
-
-const inputCls =
-  'w-full px-3 py-2 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg outline-none transition-colors focus:border-teal-500 focus:ring-2 focus:ring-teal-100 placeholder-gray-400'
-
-// ── page ──────────────────────────────────────────────────────────────────────
 export default function AddBuyerPage() {
   const navigate = useNavigate()
   const { mutate: createBuyer, isPending, isError } = useCreateBuyer()
@@ -192,8 +132,6 @@ export default function AddBuyerPage() {
     },
   })
 
-  const watchPropertyType = watch('propertyType')
-  const watchBedrooms = watch('minBedrooms')
   const watchTimeline = watch('timeline')
 
   const onSubmit = (data: BuyerFormData) => {
@@ -219,442 +157,388 @@ export default function AddBuyerPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <form onSubmit={handleSubmit(onSubmit)}>
-        {/* ── page header ─────────────────────────────────────── */}
-        <div className="bg-white border-b border-gray-200 px-8 py-4">
-          <div className="flex items-center gap-2 text-xs text-gray-400 mb-3">
-            <button
-              type="button"
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
+      <Box component="form" onSubmit={handleSubmit(onSubmit)}>
+
+        {/* Page header */}
+        <Paper elevation={0} square sx={{ px: 4, py: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+          <Typography variant="caption" color="text.disabled" sx={{ display: 'flex', gap: 0.5, mb: 1 }}>
+            <Box
+              component="span"
+              sx={{ cursor: 'pointer', '&:hover': { color: 'text.primary' } }}
               onClick={() => navigate('/buyers')}
-              className="hover:text-gray-600 transition-colors"
             >
               Buyers
-            </button>
+            </Box>
             <span>/</span>
-            <span className="text-gray-600 font-medium">Add New Buyer</span>
-          </div>
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-3">
-              <button
+            <Box component="span" color="text.secondary">Add New Buyer</Box>
+          </Typography>
+          <Box display="flex" alignItems="center" justifyContent="space-between">
+            <Box display="flex" alignItems="center" gap={1.5}>
+              <Button
                 type="button"
+                variant="outlined"
+                size="small"
+                sx={{ minWidth: 0, p: 0.75 }}
                 onClick={() => navigate('/buyers')}
-                className="flex items-center justify-center w-8 h-8 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
               >
-                <ArrowLeft size={15} className="text-gray-500" />
-              </button>
-              <div>
-                <h1 className="text-xl font-bold text-gray-900">Add New Buyer</h1>
-                <p className="text-sm text-gray-500 mt-0.5">
+                <ArrowBackIcon fontSize="small" />
+              </Button>
+              <Box>
+                <Typography variant="h6" fontWeight={700}>Add New Buyer</Typography>
+                <Typography variant="caption" color="text.secondary">
                   Fill in the buyer's criteria — the engine will match listings automatically.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => navigate('/buyers')}
-                className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isPending}
-                className="px-5 py-2 text-sm font-semibold text-white rounded-lg transition-opacity disabled:opacity-60"
-                style={{ background: 'linear-gradient(135deg, #0D9488, #0891B2)' }}
-              >
+                </Typography>
+              </Box>
+            </Box>
+            <Box display="flex" gap={1}>
+              <Button variant="outlined" onClick={() => navigate('/buyers')}>Cancel</Button>
+              <Button type="submit" variant="contained" disabled={isPending}>
                 {isPending ? 'Saving…' : 'Save Buyer & Run Matching'}
-              </button>
-            </div>
-          </div>
-        </div>
+              </Button>
+            </Box>
+          </Box>
+        </Paper>
 
         {isError && (
-          <div className="mx-8 mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600 flex items-center gap-2">
-            <AlertCircle size={14} />
+          <Alert severity="error" sx={{ mx: 4, mt: 2 }}>
             Failed to save buyer. Please check the form and try again.
-          </div>
+          </Alert>
         )}
 
-        {/* ── two-column body ─────────────────────────────────── */}
-        <div className="px-8 py-6 grid grid-cols-[1fr_300px] gap-5 items-start">
-          {/* ── LEFT COLUMN ─────────────────────────────────────── */}
-          <div className="flex flex-col gap-5">
+        {/* Two-column body */}
+        <Box sx={{ px: 4, py: 3, display: 'grid', gridTemplateColumns: '1fr 280px', gap: 2.5, alignItems: 'start' }}>
+
+          {/* Left column */}
+          <Box display="flex" flexDirection="column" gap={2.5}>
+
             {/* Contact Information */}
-            <SectionCard
-              icon={<User size={15} className="text-blue-600" />}
-              iconBg="bg-blue-50"
-              title="Contact Information"
-            >
-              <div className="grid grid-cols-2 gap-4">
-                <div className="col-span-2">
-                  <FieldLabel required>Full Name</FieldLabel>
-                  <input
-                    {...register('fullName', { required: 'Full name is required' })}
-                    type="text"
+            <SectionCard icon={<PersonOutlinedIcon fontSize="small" color="primary" />} title="Contact Information">
+              <Box display="grid" gridTemplateColumns="1fr 1fr" gap={2}>
+                <Box gridColumn="1 / -1">
+                  <TextField
+                    label="Full Name"
+                    required
+                    fullWidth
+                    size="small"
                     placeholder="e.g. Maria Georgieva"
-                    className={inputCls}
+                    error={!!errors.fullName}
+                    helperText={errors.fullName?.message}
+                    {...register('fullName', { required: 'Full name is required' })}
                   />
-                  <FieldError message={errors.fullName?.message} />
-                </div>
-                <div>
-                  <FieldLabel>Email</FieldLabel>
-                  <input
-                    {...register('email')}
-                    type="email"
-                    placeholder="buyer@email.com"
-                    className={inputCls}
-                  />
-                </div>
-                <div>
-                  <FieldLabel>Phone</FieldLabel>
-                  <input
-                    {...register('phone')}
-                    type="tel"
-                    placeholder="+359 88 888 8888"
-                    className={inputCls}
-                  />
-                </div>
-              </div>
+                </Box>
+                <TextField
+                  label="Email"
+                  type="email"
+                  fullWidth
+                  size="small"
+                  placeholder="buyer@email.com"
+                  {...register('email')}
+                />
+                <TextField
+                  label="Phone"
+                  type="tel"
+                  fullWidth
+                  size="small"
+                  placeholder="+359 88 888 8888"
+                  {...register('phone')}
+                />
+              </Box>
             </SectionCard>
 
             {/* Search Criteria */}
-            <SectionCard
-              icon={<Home size={15} className="text-teal-600" />}
-              iconBg="bg-teal-50"
-              title="Search Criteria"
-            >
+            <SectionCard icon={<HomeOutlinedIcon fontSize="small" color="primary" />} title="Search Criteria">
+
               {/* Property Type */}
-              <div className="mb-5">
-                <FieldLabel required>Property Type</FieldLabel>
-                <Controller
-                  name="propertyType"
-                  control={control}
-                  render={({ field }) => (
-                    <div className="flex flex-wrap gap-2">
-                      {PROPERTY_TYPES.map(pt => (
-                        <button
-                          key={pt.value}
-                          type="button"
-                          onClick={() => field.onChange(pt.value)}
-                          className={`px-4 py-1.5 text-sm font-medium rounded-full border transition-colors ${
-                            watchPropertyType === pt.value
-                              ? 'bg-teal-600 text-white border-teal-600'
-                              : 'bg-white text-gray-600 border-gray-200 hover:border-teal-400'
-                          }`}
-                        >
-                          {pt.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                />
-              </div>
+              <Typography variant="caption" fontWeight={600} color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', mb: 1 }}>
+                Property Type *
+              </Typography>
+              <Controller
+                name="propertyType"
+                control={control}
+                render={({ field }) => (
+                  <ToggleButtonGroup
+                    value={field.value}
+                    exclusive
+                    onChange={(_, v) => v && field.onChange(v)}
+                    size="small"
+                    sx={{ flexWrap: 'wrap', gap: 0.5, mb: 3 }}
+                  >
+                    {PROPERTY_TYPES.map(pt => (
+                      <ToggleButton key={pt.value} value={pt.value} sx={{ borderRadius: '20px !important', px: 2 }}>
+                        {pt.label}
+                      </ToggleButton>
+                    ))}
+                  </ToggleButtonGroup>
+                )}
+              />
 
               {/* Budget Range */}
-              <div className="mb-5">
-                <FieldLabel required>Budget Range</FieldLabel>
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="relative flex-1">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">€</span>
-                    <input
-                      {...register('budgetMin')}
-                      type="number"
-                      min={0}
-                      placeholder="Min (optional)"
-                      className={`${inputCls} pl-7`}
-                    />
-                  </div>
-                  <span className="text-gray-400 text-sm">–</span>
-                  <div className="relative flex-1">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">€</span>
-                    <input
-                      {...register('budgetMax', { required: 'Max budget is required' })}
-                      type="number"
-                      min={0}
-                      placeholder="Max budget"
-                      className={`${inputCls} pl-7`}
-                    />
-                  </div>
-                </div>
-                <FieldError message={errors.budgetMax?.message} />
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {BUDGET_PRESETS.map(p => (
-                    <button
-                      key={p.label}
-                      type="button"
-                      onClick={() => {
-                        setValue('budgetMin', p.min !== undefined ? String(p.min) : '')
-                        setValue('budgetMax', String(p.max))
-                      }}
-                      className="px-2.5 py-1 text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-md hover:bg-teal-100 transition-colors"
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <Typography variant="caption" fontWeight={600} color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', mb: 1 }}>
+                Budget Range *
+              </Typography>
+              <Box display="flex" alignItems="center" gap={1} mb={1}>
+                <TextField
+                  fullWidth
+                  size="small"
+                  type="number"
+                  placeholder="Min (optional)"
+                  InputProps={{ startAdornment: <InputAdornment position="start">€</InputAdornment> }}
+                  {...register('budgetMin')}
+                />
+                <Typography color="text.disabled">–</Typography>
+                <TextField
+                  fullWidth
+                  size="small"
+                  type="number"
+                  placeholder="Max budget"
+                  error={!!errors.budgetMax}
+                  helperText={errors.budgetMax?.message}
+                  InputProps={{ startAdornment: <InputAdornment position="start">€</InputAdornment> }}
+                  {...register('budgetMax', { required: 'Max budget is required' })}
+                />
+              </Box>
+              <Box display="flex" flexWrap="wrap" gap={0.75} mb={3}>
+                {BUDGET_PRESETS.map(p => (
+                  <Chip
+                    key={p.label}
+                    label={p.label}
+                    size="small"
+                    variant="outlined"
+                    color="primary"
+                    onClick={() => {
+                      setValue('budgetMin', p.min !== undefined ? String(p.min) : '')
+                      setValue('budgetMax', String(p.max))
+                    }}
+                    sx={{ cursor: 'pointer' }}
+                  />
+                ))}
+              </Box>
 
               {/* Size + Bedrooms */}
-              <div className="grid grid-cols-2 gap-4 mb-5">
-                <div>
-                  <FieldLabel>Min Size</FieldLabel>
-                  <div className="relative">
-                    <input
-                      {...register('minSqm')}
-                      type="number"
-                      min={0}
-                      placeholder="e.g. 65"
-                      className={`${inputCls} pr-10`}
-                    />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs">
-                      m²
-                    </span>
-                  </div>
-                </div>
-                <div>
-                  <FieldLabel>Min Bedrooms</FieldLabel>
+              <Box display="grid" gridTemplateColumns="1fr 1fr" gap={2} mb={3}>
+                <TextField
+                  label="Min Size"
+                  size="small"
+                  type="number"
+                  placeholder="e.g. 65"
+                  InputProps={{ endAdornment: <InputAdornment position="end">m²</InputAdornment> }}
+                  {...register('minSqm')}
+                />
+                <Box>
+                  <Typography variant="caption" fontWeight={600} color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', mb: 1 }}>
+                    Min Bedrooms
+                  </Typography>
                   <Controller
                     name="minBedrooms"
                     control={control}
                     render={({ field }) => (
-                      <div className="flex gap-1.5">
+                      <ToggleButtonGroup
+                        value={field.value}
+                        exclusive
+                        onChange={(_, v) => v && field.onChange(v)}
+                        size="small"
+                        fullWidth
+                      >
                         {BEDROOM_OPTIONS.map(opt => (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => field.onChange(opt.value)}
-                            className={`flex-1 py-2 text-xs font-semibold rounded-lg border transition-colors ${
-                              watchBedrooms === opt.value
-                                ? 'bg-teal-600 text-white border-teal-600'
-                                : 'bg-white text-gray-600 border-gray-200 hover:border-teal-400'
-                            }`}
-                          >
+                          <ToggleButton key={opt.value} value={opt.value} sx={{ flex: 1 }}>
                             {opt.label}
-                          </button>
+                          </ToggleButton>
                         ))}
-                      </div>
+                      </ToggleButtonGroup>
                     )}
                   />
-                </div>
-              </div>
+                </Box>
+              </Box>
 
               {/* Preferred Locations */}
-              <div>
-                <FieldLabel required>Preferred Locations</FieldLabel>
-                <Controller
-                  name="preferredLocations"
-                  control={control}
-                  rules={{ validate: v => v.length > 0 || 'Add at least one location' }}
-                  render={({ field }) => (
-                    <LocationTagInput
-                      value={field.value}
-                      onChange={field.onChange}
-                      error={errors.preferredLocations?.message}
-                    />
-                  )}
-                />
-              </div>
+              <Typography variant="caption" fontWeight={600} color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', mb: 1 }}>
+                Preferred Locations *
+              </Typography>
+              <Controller
+                name="preferredLocations"
+                control={control}
+                rules={{ validate: v => v.length > 0 || 'Add at least one location' }}
+                render={({ field }) => (
+                  <LocationTagInput
+                    value={field.value}
+                    onChange={field.onChange}
+                    error={errors.preferredLocations?.message}
+                  />
+                )}
+              />
             </SectionCard>
 
             {/* Requirements & Preferences */}
-            <SectionCard
-              icon={<CheckSquare size={15} className="text-purple-600" />}
-              iconBg="bg-purple-50"
-              title="Requirements & Preferences"
-            >
-              <div className="grid grid-cols-2 gap-3">
+            <SectionCard icon={<CheckBoxOutlinedIcon fontSize="small" color="primary" />} title="Requirements & Preferences">
+              <Box display="grid" gridTemplateColumns="1fr 1fr" gap={1.5}>
                 {REQUIREMENTS.map(req => (
                   <Controller
                     key={req.field}
                     name={req.field}
                     control={control}
                     render={({ field }) => (
-                      <button
-                        type="button"
+                      <Paper
+                        variant="outlined"
                         onClick={() => field.onChange(!field.value)}
-                        className={`flex items-start gap-3 p-3 rounded-xl border-2 text-left transition-all ${
-                          field.value
-                            ? req.positive
-                              ? 'border-teal-500 bg-teal-50'
-                              : 'border-red-400 bg-red-50'
-                            : 'border-gray-200 bg-white hover:border-gray-300'
-                        }`}
+                        sx={{
+                          p: 1.5,
+                          cursor: 'pointer',
+                          borderWidth: 2,
+                          borderColor: field.value
+                            ? req.positive ? 'primary.main' : 'error.main'
+                            : 'divider',
+                          bgcolor: field.value
+                            ? req.positive ? 'primary.50' : 'error.50'
+                            : 'background.paper',
+                          transition: 'all 0.15s',
+                          '&:hover': { borderColor: req.positive ? 'primary.light' : 'error.light' },
+                        }}
                       >
-                        <div
-                          className={`mt-0.5 w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
-                            field.value
-                              ? req.positive
-                                ? 'bg-teal-500 border-teal-500'
-                                : 'bg-red-400 border-red-400'
-                              : 'border-gray-300 bg-white'
-                          }`}
+                        <Typography variant="body2" fontWeight={600}
+                          color={field.value ? (req.positive ? 'primary.dark' : 'error.dark') : 'text.primary'}
                         >
-                          {field.value && (
-                            <svg viewBox="0 0 10 8" className="w-2.5 h-2 fill-white">
-                              <path d="M1 4l3 3 5-6" stroke="white" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                          )}
-                        </div>
-                        <div>
-                          <p
-                            className={`text-sm font-semibold ${
-                              field.value
-                                ? req.positive
-                                  ? 'text-teal-800'
-                                  : 'text-red-700'
-                                : 'text-gray-700'
-                            }`}
-                          >
-                            {req.label}
-                          </p>
-                          <p
-                            className={`text-xs mt-0.5 ${
-                              field.value
-                                ? req.positive
-                                  ? 'text-teal-600'
-                                  : 'text-red-500'
-                                : 'text-gray-400'
-                            }`}
-                          >
-                            {req.sub}
-                          </p>
-                        </div>
-                      </button>
+                          {req.label}
+                        </Typography>
+                        <Typography variant="caption"
+                          color={field.value ? (req.positive ? 'primary.main' : 'error.main') : 'text.secondary'}
+                        >
+                          {req.sub}
+                        </Typography>
+                      </Paper>
                     )}
                   />
                 ))}
-              </div>
+              </Box>
             </SectionCard>
 
             {/* Agent Notes */}
-            <SectionCard
-              icon={<FileText size={15} className="text-orange-500" />}
-              iconBg="bg-orange-50"
-              title="Agent Notes"
-            >
-              <FieldLabel>Internal Notes</FieldLabel>
-              <textarea
-                {...register('notes')}
+            <SectionCard icon={<NotesOutlinedIcon fontSize="small" color="primary" />} title="Agent Notes">
+              <TextField
+                label="Internal Notes"
+                fullWidth
+                multiline
                 rows={4}
                 placeholder="Any extra context about this buyer — motivation, timeline urgency, specific building requirements…"
-                className={`${inputCls} resize-none`}
+                {...register('notes')}
               />
-              <p className="mt-1.5 text-xs text-gray-400">
+              <Typography variant="caption" color="text.secondary" mt={1} display="block">
                 Visible only to agents in your agency, not shared with the buyer.
-              </p>
+              </Typography>
             </SectionCard>
-          </div>
+          </Box>
 
-          {/* ── RIGHT COLUMN (sticky) ─────────────────────────────── */}
-          <div className="flex flex-col gap-4 sticky top-6">
+          {/* Right column (sticky) */}
+          <Box display="flex" flexDirection="column" gap={2} sx={{ position: 'sticky', top: 24 }}>
+
             {/* Purchase Timeline */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-              <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
-                <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50">
-                  <Zap size={15} className="text-indigo-600" />
-                </div>
-                <h3 className="text-sm font-semibold text-gray-800">Purchase Timeline</h3>
-              </div>
-              <div className="px-5 py-4 flex flex-col gap-2">
+            <Card variant="outlined">
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+                <BoltOutlinedIcon fontSize="small" color="primary" />
+                <Typography variant="body2" fontWeight={600}>Purchase Timeline</Typography>
+              </Box>
+              <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1, p: 2, '&:last-child': { pb: 2 } }}>
                 {TIMELINE_OPTIONS.map(opt => (
                   <Controller
                     key={opt.value}
                     name="timeline"
                     control={control}
                     render={({ field }) => (
-                      <button
-                        type="button"
+                      <Paper
+                        variant="outlined"
                         onClick={() => field.onChange(opt.value)}
-                        className={`flex items-center justify-between p-3 rounded-xl border-2 text-left transition-all ${
-                          watchTimeline === opt.value
-                            ? 'border-teal-500 bg-teal-50'
-                            : 'border-gray-200 hover:border-gray-300'
-                        }`}
+                        sx={{
+                          p: 1.5,
+                          cursor: 'pointer',
+                          borderWidth: 2,
+                          borderColor: watchTimeline === opt.value ? 'primary.main' : 'divider',
+                          bgcolor: watchTimeline === opt.value ? 'primary.50' : 'background.paper',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          transition: 'all 0.15s',
+                        }}
                       >
-                        <div>
-                          <p
-                            className={`text-sm font-semibold ${
-                              watchTimeline === opt.value ? 'text-teal-800' : 'text-gray-700'
-                            }`}
+                        <Box>
+                          <Typography variant="body2" fontWeight={600}
+                            color={watchTimeline === opt.value ? 'primary.dark' : 'text.primary'}
                           >
                             {opt.label}
-                          </p>
-                          <p
-                            className={`text-xs mt-0.5 ${
-                              watchTimeline === opt.value ? 'text-teal-600' : 'text-gray-400'
-                            }`}
+                          </Typography>
+                          <Typography variant="caption"
+                            color={watchTimeline === opt.value ? 'primary.main' : 'text.secondary'}
                           >
                             {opt.sub}
-                          </p>
-                        </div>
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${opt.badgeCls}`}
-                        >
-                          {opt.badge}
-                        </span>
-                      </button>
+                          </Typography>
+                        </Box>
+                        <Chip
+                          label={opt.badge}
+                          size="small"
+                          color={watchTimeline === opt.value ? 'primary' : 'default'}
+                          sx={{ fontSize: '0.65rem', fontWeight: 700 }}
+                        />
+                      </Paper>
                     )}
                   />
                 ))}
-              </div>
-            </div>
+              </CardContent>
+            </Card>
 
-            {/* Match Preview card */}
-            <div
-              className="rounded-2xl overflow-hidden shadow-sm"
-              style={{ background: 'linear-gradient(135deg, #0F2040, #0D1A30)' }}
+            {/* Match Preview */}
+            <Paper
+              sx={{
+                p: 2.5,
+                background: 'linear-gradient(135deg, #0F2040, #0D1A30)',
+                borderRadius: 2,
+              }}
             >
-              <div className="px-5 py-5">
-                <div className="flex items-center gap-2 mb-3">
-                  <Zap size={14} className="text-teal-400" />
-                  <span className="text-xs font-semibold text-teal-400 uppercase tracking-wide">
-                    Match Preview
-                  </span>
-                </div>
-                <p className="text-white text-sm font-medium mb-1">
-                  Save to run the matching engine
-                </p>
-                <p className="text-gray-400 text-xs leading-relaxed">
-                  After saving, the engine will instantly scan all active listings and notify you of
-                  compatible matches.
-                </p>
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="mt-4 w-full py-2.5 text-sm font-semibold text-white rounded-xl transition-opacity disabled:opacity-60"
-                  style={{ background: 'linear-gradient(135deg, #0D9488, #0891B2)' }}
-                >
-                  {isPending ? 'Saving…' : 'Save Buyer & Run Matching'}
-                </button>
-              </div>
-            </div>
+              <Box display="flex" alignItems="center" gap={1} mb={1.5}>
+                <BoltOutlinedIcon sx={{ fontSize: 14, color: 'primary.light' }} />
+                <Typography variant="caption" fontWeight={700} sx={{ color: 'primary.light', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  Match Preview
+                </Typography>
+              </Box>
+              <Typography variant="body2" fontWeight={600} color="white" mb={0.5}>
+                Save to run the matching engine
+              </Typography>
+              <Typography variant="caption" sx={{ color: '#9ca3af', lineHeight: 1.6, display: 'block' }}>
+                After saving, the engine will instantly scan all active listings and notify you of compatible matches.
+              </Typography>
+              <Button
+                type="submit"
+                variant="contained"
+                fullWidth
+                disabled={isPending}
+                sx={{ mt: 2 }}
+              >
+                {isPending ? 'Saving…' : 'Save Buyer & Run Matching'}
+              </Button>
+            </Paper>
 
-            {/* Tips card */}
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4">
-              <div className="flex items-center gap-2 mb-3">
-                <Lightbulb size={14} className="text-amber-600" />
-                <span className="text-xs font-semibold text-amber-700 uppercase tracking-wide">
+            {/* Tips */}
+            <Paper variant="outlined" sx={{ p: 2.5, bgcolor: '#fffbeb', borderColor: '#fde68a' }}>
+              <Box display="flex" alignItems="center" gap={1} mb={1.5}>
+                <TipsAndUpdatesOutlinedIcon sx={{ fontSize: 14, color: '#d97706' }} />
+                <Typography variant="caption" fontWeight={700} sx={{ color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   Matching Tips
-                </span>
-              </div>
-              <ul className="space-y-2">
+                </Typography>
+              </Box>
+              <Box component="ul" sx={{ m: 0, pl: 2 }}>
                 {[
                   'Add multiple locations to widen the match pool.',
                   'A realistic max budget yields better match quality.',
-                  'Toggle requirements only if they\'re truly non-negotiable.',
+                  "Toggle requirements only if they're truly non-negotiable.",
                 ].map(tip => (
-                  <li key={tip} className="flex items-start gap-2 text-xs text-amber-800">
-                    <span className="mt-0.5 text-amber-500 flex-shrink-0">•</span>
-                    {tip}
-                  </li>
+                  <Box component="li" key={tip} sx={{ mb: 0.75 }}>
+                    <Typography variant="caption" sx={{ color: '#92400e' }}>{tip}</Typography>
+                  </Box>
                 ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </form>
-    </div>
+              </Box>
+            </Paper>
+
+          </Box>
+        </Box>
+      </Box>
+    </Box>
   )
 }
