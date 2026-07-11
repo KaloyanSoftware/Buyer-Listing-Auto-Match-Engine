@@ -1,4 +1,4 @@
-# Buyer–Listing Auto-Match Engine
+﻿# Buyer–Listing Auto-Match Engine
 
 ## Project Overview
 
@@ -109,27 +109,50 @@ npx shadcn@latest add <component-name>
 ```
 If the CLI fails (known issue with Tailwind v4 detection), copy components manually from [ui.shadcn.com](https://ui.shadcn.com/docs/components).
 
-### Frontend directory structure (current state)
+### Frontend directory structure
+
+> **Pattern**: domain-driven layers (services → hooks → pages). All new features must follow this structure.
+
 ```
 src/
 ├── api/
-│   ├── client.ts     Axios instance + JWT interceptor + setApiToken()
-│   └── auth.ts       authApi.login / authApi.register
+│   ├── client.ts          Axios instance + JWT interceptor + setApiToken()
+│   └── auth.ts            authApi.login / authApi.register
 ├── components/
-│   ├── AppLayout.tsx  Sidebar layout (Dashboard / Buyers / Listings nav)
-│   └── ui/            shadcn/ui components (add as needed)
+│   ├── AppLayout.tsx      Sidebar layout (Dashboard / Buyers / Listings nav)
+│   ├── buyers/            Buyer-specific reusable components
+│   └── ui/                shadcn/ui components
 ├── context/
-│   └── AuthContext.tsx In-memory JWT state; useAuth() hook
-├── hooks/             Custom React hooks (add as needed)
+│   └── AuthContext.tsx    In-memory JWT state; useAuth() hook
+├── hooks/                 TanStack Query wrappers — ONE FILE PER DOMAIN ENTITY
+│   └── useBuyer.ts        useCreateBuyer, useBuyers, useBuyer, useUpdateBuyerStatus
 ├── lib/
-│   └── utils.ts       cn() helper (clsx + tailwind-merge)
+│   └── utils.ts           cn() helper (clsx + tailwind-merge)
+├── model/                 TypeScript types per domain (re-exports from types/)
+│   └── buyer.ts
 ├── pages/
 │   ├── LoginPage.tsx
 │   ├── RegisterPage.tsx
-│   └── DashboardPage.tsx (placeholder)
-└── types/
-    └── auth.ts        AuthResponse, LoginRequest, RegisterRequest
+│   ├── DashboardPage.tsx
+│   ├── BuyersPage.tsx
+│   └── AddBuyerPage.tsx   React Hook Form + useCreateBuyer hook
+├── services/              ALL axios calls live here, organised by domain
+│   └── dataService.ts     buyerService — list / getById / create / updateStatus
+└── types/                 Raw type definitions (imported by model/)
+    ├── auth.ts
+    └── buyer.ts
 ```
+
+### Frontend coding conventions
+
+| Concern | Rule |
+|---------|------|
+| **Forms** | Always use **React Hook Form** (`useForm`, `register`, `Controller`) — never `useState` for form field state |
+| **Server state** | Always use **TanStack Query** (`useQuery`, `useMutation`) via a hook in `src/hooks/` |
+| **API calls** | All axios calls go in `src/services/dataService.ts` — hooks call the service, pages call the hook |
+| **Types** | Define in `src/types/`, re-export from `src/model/` — all new code imports from `@/model/` |
+| **Components** | Domain-specific components live in `src/components/<domain>/` (e.g. `buyers/LocationTagInput.tsx`) |
+| **Custom inputs** | Use `Controller` from React Hook Form to integrate non-native inputs (tag inputs, pill selectors) |
 
 ---
 
@@ -180,3 +203,4 @@ src/
 - The backend uses **Gradle** (Kotlin DSL), not Maven as originally noted in the business case.
 - Tailwind CSS v4 uses CSS-based configuration — there is no `tailwind.config.js`. All theme tokens live in `src/index.css` under `@layer base`.
 - `noUnusedLocals` and `noUnusedParameters` are enabled in `tsconfig.app.json` — prefix unused variables with `_` to suppress errors during development.
+

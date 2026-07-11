@@ -3,6 +3,8 @@ import { useAuth } from '@/context/AuthContext'
 import LoginPage from '@/pages/LoginPage'
 import RegisterPage from '@/pages/RegisterPage'
 import DashboardPage from '@/pages/DashboardPage'
+import BuyersPage from '@/pages/BuyersPage'
+import AddBuyerPage from '@/pages/AddBuyerPage'
 import AppLayout from '@/components/AppLayout'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
@@ -19,7 +21,8 @@ export default function App() {
         <Route path="/" element={<RequireAuth><AppLayout /></RequireAuth>}>
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="buyers" element={<div className="p-6 text-muted-foreground">Buyers — coming soon</div>} />
+          <Route path="buyers" element={<BuyersPage />} />
+          <Route path="buyers/new" element={<AddBuyerPage />} />
           <Route path="listings" element={<div className="p-6 text-muted-foreground">Listings — coming soon</div>} />
         </Route>
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
