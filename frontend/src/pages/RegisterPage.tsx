@@ -3,14 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabaseClient'
 import apiClient from '@/api/client'
 import { useState } from 'react'
-import {
-  Box,
-  Button,
-  Paper,
-  TextField,
-  Typography,
-  Alert,
-} from '@mui/material'
+import { Box, Button, Paper, TextField, Typography, Alert } from '@mui/material'
+import styles from './RegisterPage.module.scss'
 
 interface RegisterFormValues {
   agencyName: string
@@ -58,23 +52,14 @@ export default function RegisterPage() {
   }
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        bgcolor: 'background.default',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        px: 2,
-      }}
-    >
-      <Paper elevation={0} sx={{ width: '100%', maxWidth: 440, p: 4, border: '1px solid', borderColor: 'divider' }}>
-        <Box textAlign="center" mb={4}>
-          <Typography variant="h5" fontWeight={700} color="primary">PropMatch</Typography>
-          <Typography variant="body2" color="text.secondary" mt={0.5}>Register your agency</Typography>
+    <Box className={styles.page}>
+      <Paper elevation={0} className={styles.card}>
+        <Box className={styles.header}>
+          <Typography variant="h5" className={styles.brand}>PropMatch</Typography>
+          <Typography variant="body2" className={styles.subtitle}>Register your agency</Typography>
         </Box>
 
-        <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate display="flex" flexDirection="column" gap={2.5}>
+        <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate className={styles.form}>
           <TextField
             label="Agency name"
             fullWidth
@@ -122,20 +107,14 @@ export default function RegisterPage() {
 
           {serverError && <Alert severity="error">{serverError}</Alert>}
 
-          <Button
-            type="submit"
-            variant="contained"
-            fullWidth
-            disabled={isSubmitting}
-            sx={{ py: 1.25 }}
-          >
+          <Button type="submit" variant="contained" fullWidth disabled={isSubmitting} sx={{ py: 1.25 }}>
             {isSubmitting ? 'Creating account…' : 'Create account'}
           </Button>
         </Box>
 
-        <Typography variant="body2" color="text.secondary" textAlign="center" mt={3}>
+        <Typography variant="body2" className={styles.footerText}>
           Already have an account?{' '}
-          <Link to="/login" style={{ color: 'inherit', fontWeight: 600 }}>
+          <Link to="/login" className={styles.footerLink}>
             Sign in
           </Link>
         </Typography>

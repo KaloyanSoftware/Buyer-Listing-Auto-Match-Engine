@@ -1,0 +1,92 @@
+@use '../styles/variables' as v;
+
+.page {
+  padding: 32px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.title {
+  color: v.$color-text-primary;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: v.$color-text-secondary;
+  margin-top: 4px;
+}
+
+.tabs {
+  margin-bottom: 24px;
+  border-bottom: 1px solid v.$color-border;
+}
+
+.tableHeadCell {
+  font-weight: 600;
+  color: v.$color-text-secondary;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tableRow {
+  cursor: pointer;
+}
+
+.buyerName {
+  color: v.$color-text-primary;
+  font-weight: 600;
+}
+
+.buyerEmail {
+  color: v.$color-text-secondary;
+}
+
+.budgetText {
+  color: v.$color-text-primary;
+}
+
+.overflowCount {
+  color: v.$color-text-secondary;
+  align-self: center;
+}
+
+.lastContacted {
+  color: v.$color-text-secondary;
+}
+
+.emptyMatches {
+  color: v.$color-text-disabled;
+}
+
+.emptyState {
+  padding: 48px;
+  text-align: center;
+}
+
+.emptyIcon {
+  font-size: 48px;
+  color: v.$color-text-disabled;
+  margin-bottom: 8px;
+}
+
+.emptyTitle {
+  font-weight: 500;
+  color: v.$color-text-secondary;
+}
+
+.emptySubtitle {
+  color: v.$color-text-disabled;
+  margin-top: 4px;
+}
+
+.loadingState {
+  padding: 48px;
+  display: flex;
+  justify-content: center;
+}

@@ -1,0 +1,43 @@
+// Shared design tokens — sourced from the PropMatch HTML design + sidebar screenshot
+
+// Brand
+$color-primary: #0D9488;
+$color-primary-dark: #0f766e;
+$color-primary-light: #2dd4bf;
+$color-primary-tint: rgba(13, 148, 136, 0.15);
+$color-success: #16a34a;
+
+// Sidebar (dark navy)
+$sidebar-bg: #0D1B2A;
+$sidebar-text: #94a3b8;
+$sidebar-text-muted: #475569;
+$sidebar-text-active: #2dd4bf;
+$sidebar-border: rgba(255, 255, 255, 0.06);
+$sidebar-hover-bg: rgba(255, 255, 255, 0.05);
+$sidebar-active-bg: rgba(13, 148, 136, 0.15);
+
+// Surface
+$color-bg: #f9fafb;
+$color-surface: #ffffff;
+$color-border: #e5e7eb;
+
+// Text
+$color-text-primary: #111827;
+$color-text-secondary: #6b7280;
+$color-text-disabled: #9ca3af;
+
+// Status
+$color-error: #ef4444;
+$color-warning: #d97706;
+$color-warning-bg: #fffbeb;
+$color-warning-border: #fde68a;
+$color-warning-text: #92400e;
+
+// Match preview gradient
+$gradient-preview: linear-gradient(135deg, #0F2040, #0D1A30);
+$gradient-cta: linear-gradient(135deg, #0D9488, #0891B2);
+
+// Radii / spacing
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 16px;

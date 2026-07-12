@@ -1,0 +1,254 @@
+@use '../styles/variables' as v;
+
+.page {
+  min-height: 100vh;
+  background-color: v.$color-bg;
+}
+
+// Header
+.header {
+  padding: 16px 32px;
+  border-bottom: 1px solid v.$color-border;
+}
+
+.breadcrumb {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+  color: v.$color-text-disabled;
+}
+
+.breadcrumbLink {
+  cursor: pointer;
+
+  &:hover {
+    color: v.$color-text-primary;
+  }
+}
+
+.breadcrumbCurrent {
+  color: v.$color-text-secondary;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.backButton {
+  min-width: 0;
+  padding: 6px;
+}
+
+.headerTitle {
+  color: v.$color-text-primary;
+  font-weight: 700;
+}
+
+.headerSubtitle {
+  color: v.$color-text-secondary;
+}
+
+.headerActions {
+  display: flex;
+  gap: 8px;
+}
+
+// Body layout
+.body {
+  padding: 24px 32px;
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 20px;
+  align-items: start;
+}
+
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 24px;
+}
+
+// Section card
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 1px solid v.$color-border;
+}
+
+.sectionTitle {
+  color: v.$color-text-primary;
+  font-weight: 600;
+}
+
+.sectionBody {
+  padding: 20px 24px;
+}
+
+.fieldLabel {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: block;
+  margin-bottom: 8px;
+  color: v.$color-text-secondary;
+  font-weight: 600;
+}
+
+.dash {
+  color: v.$color-text-disabled;
+}
+
+.helperText {
+  margin-top: 4px;
+  display: block;
+  color: v.$color-text-secondary;
+}
+
+// Requirement / timeline cards
+.optionCard {
+  padding: 12px;
+  cursor: pointer;
+  border-width: 2px;
+  border-style: solid;
+  border-color: v.$color-border;
+  background-color: v.$color-surface;
+  transition: all 0.15s;
+
+  &:hover {
+    border-color: v.$color-primary-light;
+  }
+}
+
+.optionCardActivePositive {
+  border-color: v.$color-primary;
+  background-color: rgba(13, 148, 136, 0.06);
+
+  &:hover {
+    border-color: v.$color-primary;
+  }
+}
+
+.optionCardActiveNegative {
+  border-color: v.$color-error;
+  background-color: rgba(239, 68, 68, 0.06);
+
+  &:hover {
+    border-color: v.$color-error;
+  }
+}
+
+.optionLabel {
+  font-weight: 600;
+  color: v.$color-text-primary;
+}
+
+.optionLabelActivePositive {
+  color: v.$color-primary-dark;
+}
+
+.optionLabelActiveNegative {
+  color: #b91c1c;
+}
+
+.optionSub {
+  color: v.$color-text-secondary;
+}
+
+.optionSubActivePositive {
+  color: v.$color-primary;
+}
+
+.optionSubActiveNegative {
+  color: v.$color-error;
+}
+
+.timelineCard {
+  padding: 12px;
+  cursor: pointer;
+  border-width: 2px;
+  border-style: solid;
+  border-color: v.$color-border;
+  background-color: v.$color-surface;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.15s;
+}
+
+.timelineCardActive {
+  border-color: v.$color-primary;
+  background-color: rgba(13, 148, 136, 0.06);
+}
+
+// Match preview
+.previewCard {
+  padding: 20px;
+  background: v.$gradient-preview;
+  border-radius: v.$radius-md;
+}
+
+.previewLabel {
+  color: v.$color-primary-light;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
+.previewTitle {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.previewText {
+  color: #9ca3af;
+  line-height: 1.6;
+  display: block;
+}
+
+// Tips
+.tipsCard {
+  padding: 20px;
+  background-color: v.$color-warning-bg;
+  border: 1px solid v.$color-warning-border;
+}
+
+.tipsLabel {
+  color: v.$color-warning-text;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
+.tipsIcon {
+  color: v.$color-warning;
+}
+
+.tipsList {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.tipsItem {
+  margin-bottom: 6px;
+}
+
+.tipsText {
+  color: v.$color-warning-text;
+}

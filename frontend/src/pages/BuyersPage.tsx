@@ -20,6 +20,7 @@ import AddIcon from '@mui/icons-material/Add'
 import PeopleOutlinedIcon from '@mui/icons-material/PeopleOutlined'
 import { buyersApi } from '@/api/buyers'
 import type { BuyerStatus, BuyerListItem } from '@/types/buyer'
+import styles from './BuyersPage.module.scss'
 
 const STATUS_TABS: { label: string; value: BuyerStatus | undefined }[] = [
   { label: 'All', value: undefined },
@@ -57,19 +58,15 @@ export default function BuyersPage() {
   })
 
   return (
-    <Box sx={{ p: 4 }}>
-      <Box display="flex" alignItems="flex-start" justifyContent="space-between" mb={3}>
+    <Box className={styles.page}>
+      <Box className={styles.header}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>Buyers</Typography>
-          <Typography variant="body2" color="text.secondary" mt={0.5}>
+          <Typography variant="h5" className={styles.title}>Buyers</Typography>
+          <Typography variant="body2" className={styles.subtitle}>
             {buyers.length} buyer{buyers.length !== 1 ? 's' : ''} in your agency
           </Typography>
         </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => navigate('/buyers/new')}
-        >
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => navigate('/buyers/new')}>
           Add Buyer
         </Button>
       </Box>
@@ -77,7 +74,7 @@ export default function BuyersPage() {
       <Tabs
         value={STATUS_TABS.findIndex(t => t.value === activeTab)}
         onChange={(_, i) => setActiveTab(STATUS_TABS[i].value)}
-        sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}
+        className={styles.tabs}
       >
         {STATUS_TABS.map(tab => (
           <Tab key={tab.label} label={tab.label} />
@@ -86,21 +83,17 @@ export default function BuyersPage() {
 
       <Paper variant="outlined">
         {isLoading ? (
-          <Box sx={{ p: 6, display: 'flex', justifyContent: 'center' }}>
+          <Box className={styles.loadingState}>
             <CircularProgress />
           </Box>
         ) : buyers.length === 0 ? (
-          <Box sx={{ p: 6, textAlign: 'center' }}>
-            <PeopleOutlinedIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
-            <Typography fontWeight={500} color="text.secondary">No buyers yet</Typography>
-            <Typography variant="body2" color="text.disabled" mt={0.5}>
+          <Box className={styles.emptyState}>
+            <PeopleOutlinedIcon className={styles.emptyIcon} />
+            <Typography className={styles.emptyTitle}>No buyers yet</Typography>
+            <Typography variant="body2" className={styles.emptySubtitle}>
               Add your first buyer to start matching
             </Typography>
-            <Button
-              variant="contained"
-              sx={{ mt: 2 }}
-              onClick={() => navigate('/buyers/new')}
-            >
+            <Button variant="contained" sx={{ mt: 2 }} onClick={() => navigate('/buyers/new')}>
               Add Buyer
             </Button>
           </Box>
@@ -109,7 +102,7 @@ export default function BuyersPage() {
             <TableHead>
               <TableRow>
                 {['Name', 'Status', 'Budget', 'Locations', 'Last Contacted', 'Matches'].map(h => (
-                  <TableCell key={h} sx={{ fontWeight: 600, color: 'text.secondary', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  <TableCell key={h} className={styles.tableHeadCell}>
                     {h}
                   </TableCell>
                 ))}
@@ -121,12 +114,12 @@ export default function BuyersPage() {
                   key={buyer.id}
                   hover
                   onClick={() => navigate(`/buyers/${buyer.id}`)}
-                  sx={{ cursor: 'pointer' }}
+                  className={styles.tableRow}
                 >
                   <TableCell>
-                    <Typography variant="body2" fontWeight={600}>{buyer.fullName}</Typography>
+                    <Typography variant="body2" className={styles.buyerName}>{buyer.fullName}</Typography>
                     {buyer.email && (
-                      <Typography variant="caption" color="text.secondary">{buyer.email}</Typography>
+                      <Typography variant="caption" className={styles.buyerEmail}>{buyer.email}</Typography>
                     )}
                   </TableCell>
                   <TableCell>
@@ -137,7 +130,9 @@ export default function BuyersPage() {
                     />
                   </TableCell>
                   <TableCell>
-                    <Typography variant="body2">{formatBudget(buyer.budgetMin, buyer.budgetMax)}</Typography>
+                    <Typography variant="body2" className={styles.budgetText}>
+                      {formatBudget(buyer.budgetMin, buyer.budgetMax)}
+                    </Typography>
                   </TableCell>
                   <TableCell>
                     <Box display="flex" flexWrap="wrap" gap={0.5}>
@@ -145,14 +140,14 @@ export default function BuyersPage() {
                         <Chip key={loc} label={loc} size="small" variant="outlined" />
                       ))}
                       {buyer.preferredLocations.length > 3 && (
-                        <Typography variant="caption" color="text.secondary" alignSelf="center">
+                        <Typography variant="caption" className={styles.overflowCount}>
                           +{buyer.preferredLocations.length - 3}
                         </Typography>
                       )}
                     </Box>
                   </TableCell>
                   <TableCell>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" className={styles.lastContacted}>
                       {formatLastContacted(buyer.lastContactedAt)}
                     </Typography>
                   </TableCell>
@@ -160,7 +155,7 @@ export default function BuyersPage() {
                     {buyer.matchCount > 0 ? (
                       <Chip label={buyer.matchCount} color="primary" size="small" />
                     ) : (
-                      <Typography variant="body2" color="text.disabled">—</Typography>
+                      <Typography variant="body2" className={styles.emptyMatches}>—</Typography>
                     )}
                   </TableCell>
                 </TableRow>

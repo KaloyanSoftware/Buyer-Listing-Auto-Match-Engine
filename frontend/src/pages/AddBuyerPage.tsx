@@ -7,7 +7,6 @@ import {
   Card,
   CardContent,
   Chip,
-  Divider,
   InputAdornment,
   Paper,
   TextField,
@@ -25,6 +24,7 @@ import TipsAndUpdatesOutlinedIcon from '@mui/icons-material/TipsAndUpdatesOutlin
 import { useCreateBuyer } from '@/hooks/useBuyer'
 import { LocationTagInput } from '@/components/buyers/LocationTagInput'
 import type { PropertyType, BuyerTimeline, CreateBuyerRequest } from '@/model/buyer'
+import styles from './AddBuyerPage.module.scss'
 
 interface BuyerFormData {
   fullName: string
@@ -91,11 +91,11 @@ const REQUIREMENTS: {
 function SectionCard({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
     <Card variant="outlined">
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 3, py: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+      <Box className={styles.sectionHeader}>
         {icon}
-        <Typography variant="body2" fontWeight={600}>{title}</Typography>
+        <Typography variant="body2" className={styles.sectionTitle}>{title}</Typography>
       </Box>
-      <CardContent sx={{ px: 3, py: 2.5 }}>{children}</CardContent>
+      <CardContent className={styles.sectionBody}>{children}</CardContent>
     </Card>
   )
 }
@@ -157,41 +157,41 @@ export default function AddBuyerPage() {
   }
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
+    <Box className={styles.page}>
       <Box component="form" onSubmit={handleSubmit(onSubmit)}>
 
         {/* Page header */}
-        <Paper elevation={0} square sx={{ px: 4, py: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
-          <Typography variant="caption" color="text.disabled" sx={{ display: 'flex', gap: 0.5, mb: 1 }}>
+        <Paper elevation={0} square className={styles.header}>
+          <Typography variant="caption" className={styles.breadcrumb}>
             <Box
               component="span"
-              sx={{ cursor: 'pointer', '&:hover': { color: 'text.primary' } }}
+              className={styles.breadcrumbLink}
               onClick={() => navigate('/buyers')}
             >
               Buyers
             </Box>
             <span>/</span>
-            <Box component="span" color="text.secondary">Add New Buyer</Box>
+            <Box component="span" className={styles.breadcrumbCurrent}>Add New Buyer</Box>
           </Typography>
-          <Box display="flex" alignItems="center" justifyContent="space-between">
-            <Box display="flex" alignItems="center" gap={1.5}>
+          <Box className={styles.headerRow}>
+            <Box className={styles.headerLeft}>
               <Button
                 type="button"
                 variant="outlined"
                 size="small"
-                sx={{ minWidth: 0, p: 0.75 }}
+                className={styles.backButton}
                 onClick={() => navigate('/buyers')}
               >
                 <ArrowBackIcon fontSize="small" />
               </Button>
               <Box>
-                <Typography variant="h6" fontWeight={700}>Add New Buyer</Typography>
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="h6" className={styles.headerTitle}>Add New Buyer</Typography>
+                <Typography variant="caption" className={styles.headerSubtitle}>
                   Fill in the buyer's criteria — the engine will match listings automatically.
                 </Typography>
               </Box>
             </Box>
-            <Box display="flex" gap={1}>
+            <Box className={styles.headerActions}>
               <Button variant="outlined" onClick={() => navigate('/buyers')}>Cancel</Button>
               <Button type="submit" variant="contained" disabled={isPending}>
                 {isPending ? 'Saving…' : 'Save Buyer & Run Matching'}
@@ -207,10 +207,10 @@ export default function AddBuyerPage() {
         )}
 
         {/* Two-column body */}
-        <Box sx={{ px: 4, py: 3, display: 'grid', gridTemplateColumns: '1fr 280px', gap: 2.5, alignItems: 'start' }}>
+        <Box className={styles.body}>
 
           {/* Left column */}
-          <Box display="flex" flexDirection="column" gap={2.5}>
+          <Box className={styles.leftColumn}>
 
             {/* Contact Information */}
             <SectionCard icon={<PersonOutlinedIcon fontSize="small" color="primary" />} title="Contact Information">
@@ -250,7 +250,7 @@ export default function AddBuyerPage() {
             <SectionCard icon={<HomeOutlinedIcon fontSize="small" color="primary" />} title="Search Criteria">
 
               {/* Property Type */}
-              <Typography variant="caption" fontWeight={600} color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', mb: 1 }}>
+              <Typography variant="caption" className={styles.fieldLabel}>
                 Property Type *
               </Typography>
               <Controller
@@ -274,7 +274,7 @@ export default function AddBuyerPage() {
               />
 
               {/* Budget Range */}
-              <Typography variant="caption" fontWeight={600} color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', mb: 1 }}>
+              <Typography variant="caption" className={styles.fieldLabel}>
                 Budget Range *
               </Typography>
               <Box display="flex" alignItems="center" gap={1} mb={1}>
@@ -286,7 +286,7 @@ export default function AddBuyerPage() {
                   InputProps={{ startAdornment: <InputAdornment position="start">€</InputAdornment> }}
                   {...register('budgetMin')}
                 />
-                <Typography color="text.disabled">–</Typography>
+                <Typography className={styles.dash}>–</Typography>
                 <TextField
                   fullWidth
                   size="small"
@@ -326,7 +326,7 @@ export default function AddBuyerPage() {
                   {...register('minSqm')}
                 />
                 <Box>
-                  <Typography variant="caption" fontWeight={600} color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', mb: 1 }}>
+                  <Typography variant="caption" className={styles.fieldLabel}>
                     Min Bedrooms
                   </Typography>
                   <Controller
@@ -352,7 +352,7 @@ export default function AddBuyerPage() {
               </Box>
 
               {/* Preferred Locations */}
-              <Typography variant="caption" fontWeight={600} color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', mb: 1 }}>
+              <Typography variant="caption" className={styles.fieldLabel}>
                 Preferred Locations *
               </Typography>
               <Controller
@@ -377,36 +377,31 @@ export default function AddBuyerPage() {
                     key={req.field}
                     name={req.field}
                     control={control}
-                    render={({ field }) => (
-                      <Paper
-                        variant="outlined"
-                        onClick={() => field.onChange(!field.value)}
-                        sx={{
-                          p: 1.5,
-                          cursor: 'pointer',
-                          borderWidth: 2,
-                          borderColor: field.value
-                            ? req.positive ? 'primary.main' : 'error.main'
-                            : 'divider',
-                          bgcolor: field.value
-                            ? req.positive ? 'primary.50' : 'error.50'
-                            : 'background.paper',
-                          transition: 'all 0.15s',
-                          '&:hover': { borderColor: req.positive ? 'primary.light' : 'error.light' },
-                        }}
-                      >
-                        <Typography variant="body2" fontWeight={600}
-                          color={field.value ? (req.positive ? 'primary.dark' : 'error.dark') : 'text.primary'}
+                    render={({ field }) => {
+                      const activeCls = field.value
+                        ? (req.positive ? styles.optionCardActivePositive : styles.optionCardActiveNegative)
+                        : ''
+                      const labelCls = field.value
+                        ? (req.positive ? styles.optionLabelActivePositive : styles.optionLabelActiveNegative)
+                        : ''
+                      const subCls = field.value
+                        ? (req.positive ? styles.optionSubActivePositive : styles.optionSubActiveNegative)
+                        : ''
+                      return (
+                        <Paper
+                          variant="outlined"
+                          onClick={() => field.onChange(!field.value)}
+                          className={`${styles.optionCard} ${activeCls}`}
                         >
-                          {req.label}
-                        </Typography>
-                        <Typography variant="caption"
-                          color={field.value ? (req.positive ? 'primary.main' : 'error.main') : 'text.secondary'}
-                        >
-                          {req.sub}
-                        </Typography>
-                      </Paper>
-                    )}
+                          <Typography variant="body2" className={`${styles.optionLabel} ${labelCls}`}>
+                            {req.label}
+                          </Typography>
+                          <Typography variant="caption" className={`${styles.optionSub} ${subCls}`}>
+                            {req.sub}
+                          </Typography>
+                        </Paper>
+                      )
+                    }}
                   />
                 ))}
               </Box>
@@ -422,20 +417,20 @@ export default function AddBuyerPage() {
                 placeholder="Any extra context about this buyer — motivation, timeline urgency, specific building requirements…"
                 {...register('notes')}
               />
-              <Typography variant="caption" color="text.secondary" mt={1} display="block">
+              <Typography variant="caption" className={styles.helperText}>
                 Visible only to agents in your agency, not shared with the buyer.
               </Typography>
             </SectionCard>
           </Box>
 
           {/* Right column (sticky) */}
-          <Box display="flex" flexDirection="column" gap={2} sx={{ position: 'sticky', top: 24 }}>
+          <Box className={styles.rightColumn}>
 
             {/* Purchase Timeline */}
             <Card variant="outlined">
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+              <Box className={styles.sectionHeader}>
                 <BoltOutlinedIcon fontSize="small" color="primary" />
-                <Typography variant="body2" fontWeight={600}>Purchase Timeline</Typography>
+                <Typography variant="body2" className={styles.sectionTitle}>Purchase Timeline</Typography>
               </Box>
               <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1, p: 2, '&:last-child': { pb: 2 } }}>
                 {TIMELINE_OPTIONS.map(opt => (
@@ -443,94 +438,77 @@ export default function AddBuyerPage() {
                     key={opt.value}
                     name="timeline"
                     control={control}
-                    render={({ field }) => (
-                      <Paper
-                        variant="outlined"
-                        onClick={() => field.onChange(opt.value)}
-                        sx={{
-                          p: 1.5,
-                          cursor: 'pointer',
-                          borderWidth: 2,
-                          borderColor: watchTimeline === opt.value ? 'primary.main' : 'divider',
-                          bgcolor: watchTimeline === opt.value ? 'primary.50' : 'background.paper',
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          transition: 'all 0.15s',
-                        }}
-                      >
-                        <Box>
-                          <Typography variant="body2" fontWeight={600}
-                            color={watchTimeline === opt.value ? 'primary.dark' : 'text.primary'}
-                          >
-                            {opt.label}
-                          </Typography>
-                          <Typography variant="caption"
-                            color={watchTimeline === opt.value ? 'primary.main' : 'text.secondary'}
-                          >
-                            {opt.sub}
-                          </Typography>
-                        </Box>
-                        <Chip
-                          label={opt.badge}
-                          size="small"
-                          color={watchTimeline === opt.value ? 'primary' : 'default'}
-                          sx={{ fontSize: '0.65rem', fontWeight: 700 }}
-                        />
-                      </Paper>
-                    )}
+                    render={({ field }) => {
+                      const active = watchTimeline === opt.value
+                      return (
+                        <Paper
+                          variant="outlined"
+                          onClick={() => field.onChange(opt.value)}
+                          className={`${styles.timelineCard} ${active ? styles.timelineCardActive : ''}`}
+                        >
+                          <Box>
+                            <Typography
+                              variant="body2"
+                              className={active ? styles.optionLabelActivePositive : styles.optionLabel}
+                            >
+                              {opt.label}
+                            </Typography>
+                            <Typography
+                              variant="caption"
+                              className={active ? styles.optionSubActivePositive : styles.optionSub}
+                            >
+                              {opt.sub}
+                            </Typography>
+                          </Box>
+                          <Chip
+                            label={opt.badge}
+                            size="small"
+                            color={active ? 'primary' : 'default'}
+                            sx={{ fontSize: '0.65rem', fontWeight: 700 }}
+                          />
+                        </Paper>
+                      )
+                    }}
                   />
                 ))}
               </CardContent>
             </Card>
 
             {/* Match Preview */}
-            <Paper
-              sx={{
-                p: 2.5,
-                background: 'linear-gradient(135deg, #0F2040, #0D1A30)',
-                borderRadius: 2,
-              }}
-            >
+            <Paper className={styles.previewCard}>
               <Box display="flex" alignItems="center" gap={1} mb={1.5}>
                 <BoltOutlinedIcon sx={{ fontSize: 14, color: 'primary.light' }} />
-                <Typography variant="caption" fontWeight={700} sx={{ color: 'primary.light', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <Typography variant="caption" className={styles.previewLabel}>
                   Match Preview
                 </Typography>
               </Box>
-              <Typography variant="body2" fontWeight={600} color="white" mb={0.5}>
+              <Typography variant="body2" className={styles.previewTitle} mb={0.5}>
                 Save to run the matching engine
               </Typography>
-              <Typography variant="caption" sx={{ color: '#9ca3af', lineHeight: 1.6, display: 'block' }}>
+              <Typography variant="caption" className={styles.previewText}>
                 After saving, the engine will instantly scan all active listings and notify you of compatible matches.
               </Typography>
-              <Button
-                type="submit"
-                variant="contained"
-                fullWidth
-                disabled={isPending}
-                sx={{ mt: 2 }}
-              >
+              <Button type="submit" variant="contained" fullWidth disabled={isPending} sx={{ mt: 2 }}>
                 {isPending ? 'Saving…' : 'Save Buyer & Run Matching'}
               </Button>
             </Paper>
 
             {/* Tips */}
-            <Paper variant="outlined" sx={{ p: 2.5, bgcolor: '#fffbeb', borderColor: '#fde68a' }}>
+            <Paper variant="outlined" className={styles.tipsCard}>
               <Box display="flex" alignItems="center" gap={1} mb={1.5}>
-                <TipsAndUpdatesOutlinedIcon sx={{ fontSize: 14, color: '#d97706' }} />
-                <Typography variant="caption" fontWeight={700} sx={{ color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <TipsAndUpdatesOutlinedIcon fontSize="small" className={styles.tipsIcon} sx={{ fontSize: 14 }} />
+                <Typography variant="caption" className={styles.tipsLabel}>
                   Matching Tips
                 </Typography>
               </Box>
-              <Box component="ul" sx={{ m: 0, pl: 2 }}>
+              <Box component="ul" className={styles.tipsList}>
                 {[
                   'Add multiple locations to widen the match pool.',
                   'A realistic max budget yields better match quality.',
                   "Toggle requirements only if they're truly non-negotiable.",
                 ].map(tip => (
-                  <Box component="li" key={tip} sx={{ mb: 0.75 }}>
-                    <Typography variant="caption" sx={{ color: '#92400e' }}>{tip}</Typography>
+                  <Box component="li" key={tip} className={styles.tipsItem}>
+                    <Typography variant="caption" className={styles.tipsText}>{tip}</Typography>
                   </Box>
                 ))}
               </Box>

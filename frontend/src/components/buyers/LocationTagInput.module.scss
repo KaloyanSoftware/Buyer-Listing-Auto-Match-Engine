@@ -1,0 +1,40 @@
+@use '../../styles/variables' as v;
+
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  min-height: 44px;
+  border: 1px solid v.$color-border;
+  border-radius: v.$radius-sm;
+  background-color: v.$color-surface;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:focus-within {
+    border-color: v.$color-primary;
+    box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.15);
+  }
+}
+
+.fieldError {
+  border-color: v.$color-error;
+
+  &:focus-within {
+    border-color: v.$color-error;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.15);
+  }
+}
+
+.input {
+  flex: 1;
+  min-width: 160px;
+  font-size: 0.875rem;
+  color: v.$color-text-primary;
+}
+
+.errorText {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: v.$color-error;
+}

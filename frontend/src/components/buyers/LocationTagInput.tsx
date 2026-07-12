@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Box, Chip, InputBase } from '@mui/material'
 import RoomOutlinedIcon from '@mui/icons-material/RoomOutlined'
+import styles from './LocationTagInput.module.scss'
 
 interface LocationTagInputProps {
   value: string[]
@@ -23,23 +24,7 @@ export function LocationTagInput({ value, onChange, error }: LocationTagInputPro
 
   return (
     <Box>
-      <Box
-        sx={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 0.75,
-          p: 1,
-          minHeight: 44,
-          border: '1px solid',
-          borderColor: error ? 'error.main' : 'divider',
-          borderRadius: 1,
-          bgcolor: 'background.paper',
-          '&:focus-within': {
-            borderColor: error ? 'error.main' : 'primary.main',
-            boxShadow: t => `0 0 0 2px ${t.palette.primary.light}40`,
-          },
-        }}
-      >
+      <Box className={`${styles.field} ${error ? styles.fieldError : ''}`}>
         {value.map(tag => (
           <Chip
             key={tag}
@@ -58,12 +43,10 @@ export function LocationTagInput({ value, onChange, error }: LocationTagInputPro
             if (e.key === 'Enter') { e.preventDefault(); addTag() }
           }}
           placeholder={value.length === 0 ? '+ Type a district and press Enter…' : '+ Add another…'}
-          sx={{ flex: 1, minWidth: 160, fontSize: '0.875rem' }}
+          className={styles.input}
         />
       </Box>
-      {error && (
-        <Box sx={{ mt: 0.5, fontSize: '0.75rem', color: 'error.main' }}>{error}</Box>
-      )}
+      {error && <Box className={styles.errorText}>{error}</Box>}
     </Box>
   )
 }
